@@ -16,13 +16,13 @@ Parallel triage of neighboring `AppData` binaries separated active threats from 
 
 ## Artifact Triage Matrix
 
-| Artifact | Relative Path | Track | Size (Bytes) | Entropy | SHA-256 | Verdict (Confidence) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `reader.pdf` | `AppData/Local/node-v22.23.1-win-x64/reader.pdf` | Track C (`webcrack` / Static) | `80,441` | `5.5877` | `305bea7b5588ac82a742f19f78e81ec8f378a3c5171fb9dce1dcea8408ddc73e` | **Malicious** (High) |
-| `2026-09-11-registry-update.txt` | `2026-09-11-registry-update.txt` | Track C (Static) | `780` | `3.5742` | `3e4b6640ab9764120fd393d547a3d50b2c9bff34d65268d76b88ae9ec1858286` | **Suspicious** (High) |
-| `vclimg370.bpl` | `AppData/Roaming/vclimg370.bpl` | Track A (`pyghidra-mcp`) | `20,992` | `5.2168` | `93194b3fe4a2fc7abbd31f025f19340134b3d1e59c3988f5d27914c744c8e95c` | **Suspicious** (High) |
-| `screenCapture_1.3.2.exe` | `AppData/Local/Temp/screenCapture/screenCapture_1.3.2.exe` | Track B (`monodis`) | `12,800` | `4.6917` | `b2e83d9424bbe808427f9a925ecab0a9e4ed6dc5ec9ab1290ef33b92c9fe6f8d` | **Benign** (High) |
-| `node.exe` *(context)* | `AppData/Local/node-v22.23.1-win-x64/node.exe` | Hash-Only (`>15 MB` runtime) | `86,989,128` | — | — | **Runtime Host** (Excluded from deep triage) |
+| Artifact | Relative Path | Track | Size (Bytes) | Entropy | Verdict (Confidence) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `reader.pdf` | `AppData/Local/node-v22.23.1-win-x64/reader.pdf` | Track C (`webcrack` / Static) | `80,441` | `5.5877` | **Malicious** (High) |
+| `2026-09-11-registry-update.txt` | `2026-09-11-registry-update.txt` | Track C (Static) | `780` | `3.5742` | **Suspicious** (High) |
+| `vclimg370.bpl` | `AppData/Roaming/vclimg370.bpl` | Track A (`pyghidra-mcp`) | `20,992` | `5.2168` | **Suspicious** (High) |
+| `screenCapture_1.3.2.exe` | `AppData/Local/Temp/screenCapture/screenCapture_1.3.2.exe` | Track B (`monodis`) | `12,800` | `4.6917` | **Benign** (High) |
+| `node.exe` *(context)* | `AppData/Local/node-v22.23.1-win-x64/node.exe` | Hash-Only (`>15 MB` runtime) | `86,989,128` | — | **Runtime Host** (Excluded) |
 
 *(Note: `reader copy.pdf` in `node-v22.23.1-win-x64/` matched `reader.pdf` at `80,441` bytes with the same `.pdf`-to-JavaScript MIME mismatch and was deduplicated from separate triage. Standard Node.js helper scripts—`corepack.cmd`, `npx.cmd`, `install_tools.bat`, `npx.ps1`, `npm.cmd`, and `npm.ps1`—were deprioritized to `Low` during discovery.)*
 
