@@ -50,7 +50,7 @@ Automated 4-stage `vmrun.exe` lifecycle: snapshot revert -> FLARE-VM boot -> 75s
 ![Automated Sandbox Orchestration](./assets/v2_orchestrator_run.png)
 
 ### 2. Guardrailed AI Verification Gate (`yara exit code 0`)
-Cline diff showing Box 6 transitioning from `Awaiting detection rule verification` to `Verified?: Yes` only after confirmed local YARA hits against `Setup.exe` and `python37.dll`.
+Final scorecard.md output confirming verified local YARA matches and zero syntax errors (yara exit code 0) before sign-off.
 
 ![Verified YARA Gate Diff](./assets/v2_yara_verification_gate.png)
 
