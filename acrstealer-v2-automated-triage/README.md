@@ -1,14 +1,26 @@
-# ACRStealer V2 — Automated Hybrid Malware Triage Pipeline (Version 2.0)
+> **Pipeline Source Note:** To protect proprietary triage guardrails and detection workflows, the underlying orchestration scripts (`vmrun.exe` host controller, FLARE-VM detonation script, 6-Box telemetry parser, and `.clinerules` agent policy) are maintained in a private repository. This page documents the architecture, engineering tradeoffs, and verified live outputs.
 
-## Overview: Evolution from Version 1.0 (KongTuke Node.js RAT) to Version 2.0
-In **Version 1.0** (*[KongTuke Node.js RAT — Multi-Track Static Triage](https://github.com/ibekwejude-alt/Security-Report/tree/main/04_Incident_KongTuke_NodeJS_RAT))*), I built a static-first AI triage workflow using `pyghidra-mcp`, `webcrack`, `monodis`, and custom **Cline** playbooks to analyze a staged user-space intrusion (`node.exe`, `reader.pdf`, `vclimg370.bpl`) and separate malicious loaders from benign utilities.
+---
 
-While effective for multi-track static analysis, validating runtime drops and network indicators required a repeatable dynamic layer. **Version 2.0** upgrades that Cline playbook workflow into an **automated Tier 1 hybrid (static + dynamic) triage pipeline** spanning a **Windows Host Orchestrator**, an isolated **FLARE-VM Sandbox**, and a **Kali Linux Analysis Workstation**:
+## Engineering Challenges Solved
 
-| Workflow Stage | Version 1.0 (`KongTuke Node.js RAT`) | Version 2.0 (`ACRStealer V2` Automated Pipeline) |
-| :--- | :--- | :--- |
-| **Analysis Scope** | Multi-track static triage (`pyghidra-mcp`, `webcrack`, `monodis`) | **Hybrid Static + Dynamic** (PE/entropy profiling + live 75s execution telemetry) |
-| **Sandbox Lifecycle** | Static-only (no automated detonation) | **Automated `vmrun.exe` orchestration** (reverts FLARE-VM to `CLEAN_ARMED_MASTER` before & after every run) |
-| **Dynamic Capture** | N/A | Automated **ProcMon** (`.pml` -> `.csv`) + **FakeNet-NG** (`.pcap` & DNS capture) |
-| **Log Normalization** | Direct static tool output fed to Cline | Automated **6-Box Intelligence Parser (`collect_intel.py`)** compressing raw telemetry (`38 MB` CSV + PCAP) into `summary.txt` |
-| **AI Guardrails & Detection** | Custom Cline static triage playbooks | Guardrailed Cline agent (`.clinerules`) locked behind a **mandatory local `yara` verification gate** (`exit code 0` before `Verified?: Yes`) |
+1. **Preventing LLM Context Overload (Telemetry Compression):**
+   A 75-second live detonation under Process Monitor and FakeNet-NG produced `38 MB` of raw `procmon.csv` events alongside packet captures. Passing raw sandbox telemetry to an AI model degrades signal quality and inflates token costs. Writing a custom Python pre-processor (`collect_intel.py`) stripped baseline Windows OS noise and compressed all static PE metadata, process trees, DNS resolutions, and filesystem writes into a compact 6-Box intelligence summary before the AI touched it.
+2. **Eliminating AI Hallucinations with Deterministic Execution Gates:**
+   Standard LLM malware summaries frequently invent nonexistent indicators or broken YARA syntax. Version 2.0 enforces a strict `.clinerules` Stop Gate: the AI agent is prohibited from marking `Verified?: Yes` until it compiles and runs `yara` locally against `01_static/`, proving `exit code 0` with confirmed hits on the real binaries.
+3. **Handling Sandbox-Stalling File Bloat (`793.8 MB` DLL):**
+   The staged `python37.dll` payload was bloated to `793,827,700` bytes with a packed/encrypted `.rsrc` section (`7.771 / 8.0` entropy)—a common tactic designed to choke automated sandboxes. Automating snapshot reverts (`CLEAN_ARMED_MASTER`) before and after detonation ensured clean state isolation while cleanly separating **Tier 1** rapid containment (catching the `automatically.dll` drop and blocking hashes/YARA) from **Tier 2** static unpacking.
+
+---
+
+## Proof of Execution
+
+### 1. Zero-Touch Sandbox Orchestration & Auto-Revert
+Automated 4-stage `vmrun.exe` lifecycle: snapshot revert -> FLARE-VM boot -> 75s ProcMon/FakeNet-NG capture -> clean snapshot restore.
+
+![Automated Sandbox Orchestration](./assets/v2_orchestrator_run.png)
+
+### 2. Guardrailed AI Verification Gate (`yara exit code 0`)
+Cline diff showing Box 6 transitioning from `Awaiting detection rule verification` to `Verified?: Yes` only after confirmed local YARA hits against `Setup.exe` and `python37.dll`.
+
+![Verified YARA Gate Diff](./assets/v2_yara_verification_gate.png)
