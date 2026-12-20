@@ -2,6 +2,9 @@
 
 End-to-end SOC threat investigations, PCAP network forensics, malware static analysis, and incident response reports mapped to MITRE ATT&CK and the NIST IR Lifecycle.
 
+## Automated Malware Triage Pipeline (v2.1)
+High-volume automated triage runs, validated YARA rules, and deterministic verification gate reports (**WARDENStealer**, **Remcos v5**, **MythStealer**, and ongoing batches) are tracked in a dedicated repository: **[automated-malware-triage](https://github.com/ibekwejude-alt/automated-malware-triage)**.
+
 ## Threat Investigations & Incident Response
 
 | Investigation | Primary Tools | MITRE ATT&CK / Framework | Summary | Report |
