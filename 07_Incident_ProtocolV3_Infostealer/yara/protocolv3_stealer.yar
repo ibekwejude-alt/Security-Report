@@ -39,8 +39,10 @@ rule Win64_Crypter_GoReflective_ProtocolV3_Stage1 {
     meta:
         author = "Jude Ibekwe"
         date = "2026-12-30"
-        description = "Detects Stage 1 Go x64 Windows GUI reflective crypter/loader delivering encrypted native payloads (observed delivering Protocol v3 Infostealer v4.9)"
+        description = "Hunting rule for Stage 1 self-signed Go x64 Windows GUI reflective crypter/loader with randomized main-package symbols (observed delivering Protocol v3 Infostealer v4.9)"
         classification = "Crypter / Reflective Loader"
+        scope = "hunting"
+        confidence = "medium"
         sha256_stage1 = "e5f2726b541bf25837e54fa79980ac65f75c11d51faf825af316f8861992f2a6"
     strings:
         $go_buildinf = { FF 20 47 6F 20 62 75 69 6C 64 69 6E 66 3A }
@@ -52,7 +54,8 @@ rule Win64_Crypter_GoReflective_ProtocolV3_Stage1 {
         $api_va = "VirtualAlloc" ascii
         $api_vp = "VirtualProtect" ascii
         $api_sys = "syscall.Syscall" ascii
-        $obf_main = /\*main\.[A-Za-z0-9]{8,16}/ ascii
+        // Require at least one digit to separate randomized symbols from normal Go identifiers
+        $obf_main = /\*main\.[A-Za-z0-9]{0,14}[0-9][A-Za-z0-9]{0,14}/ ascii
     condition:
         uint16(0) == 0x5A4D and
         filesize > 2MB and filesize < 20MB and
@@ -63,6 +66,9 @@ rule Win64_Crypter_GoReflective_ProtocolV3_Stage1 {
         pe.imports("kernel32.dll", "VirtualAlloc") and
         pe.imports("kernel32.dll", "CreateThread") and
         pe.number_of_signatures > 0 and
+        for any s in (0..pe.number_of_signatures - 1) : (
+            pe.signatures[s].issuer == pe.signatures[s].subject
+        ) and
         $go_buildinf and
         2 of ($go_win64, $go_amd64, $go_trim) and
         4 of ($api_*) and
